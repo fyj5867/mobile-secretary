@@ -664,8 +664,8 @@ td.proj{font-weight:700}
 (() => {
 'use strict';
 /* 版本：和 sw.js 的 CACHE（msec-v30）用同一個數字；每次改版兩邊一起 +1，並更新 APP_DATE。畫面上看得到目前版本 */
-const APP_VERSION = 32;
-const APP_DATE = '2026/11/20';
+const APP_VERSION = 33;
+const APP_DATE = '2026/12/01';
 /* ================= utilities ================= */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -1191,6 +1191,8 @@ function vToday() {
   const certRows = certAl.length ? `<div class="rows">${certAl.slice(0, 6).map(c => evRow(certEv(c))).join('')}</div>${certAl.length > 6 ? `<div class="more"><button class="link-btn" data-act="go-cert" data-tab="certs">查看全部 ${certAl.length} 筆 →</button></div>` : ''}` : emptyBox(S.certs.length ? '180 天內沒有證書到期' : '還沒有證書資料', S.certs.length ? '<div>效期都很安全，放心～</div>' : '<div>到「設定」匯入證書效期資料，或在「認證」頁新增。</div>');
   return `
   ${!lockCfg ? `<div class="banner">${IC.lock}<p><b>還沒有設定 App 鎖。</b>設定後，每次打開行動祕書都要先輸入 PIN 才看得到內容${syncCfg ? '，所有同步的裝置都會套用' : ''}。</p><div class="acts"><button class="btn sm primary" data-act="lock-setup">設定 App 鎖</button></div></div>` : ''}
+  ${!syncCfg && !prefs.noSyncHint ? `<div class="banner">${IC.phoneDev}<p><b>這台還沒和其他裝置連動。</b>在已連動的裝置按「設定 → 配對其他裝置 → 複製配對碼」，再回到這裡按「貼上並連線」。</p><div class="acts"><button class="btn sm primary" data-act="paste-connect">貼上並連線</button><button class="btn sm ghost" data-act="sync-hint-off">只用這台</button></div></div>` : ''}
+  ${syncCfg && sync.err === 'auth' ? `<div class="banner">${IC.lock}<p><b>同步金鑰失效了（通常是過期）。</b>在 GitHub 建一把新金鑰（只勾 gist、期限選 No expiration）並複製，再按「貼上並連線」；或從已經換好的裝置複製配對碼。</p><div class="acts"><a class="btn sm" href="${TOKEN_URL}" target="_blank" rel="noopener noreferrer">建立新金鑰</a><button class="btn sm primary" data-act="paste-connect">貼上並連線</button></div></div>` : ''}
   ${sampleBar}
   ${excelBar}
   <div class="tstack">
@@ -1704,6 +1706,7 @@ function vSettings() {
         <button class="btn primary" data-act="sync-now">${IC.repeat}立即同步</button>
         <button class="btn" data-act="pair-out">${IC.phoneDev}配對其他裝置</button>
         <button class="btn" data-act="subscribe">${IC.cal}訂閱到 iPhone 行事曆</button>
+        ${sync.err === 'auth' ? `<button class="btn primary" data-act="paste-connect">${IC.copy}貼上新金鑰並連線</button>` : ''}
         <button class="btn danger" data-act="sync-disconnect">中斷這台的同步</button>
       </div>
     </section>` : `
@@ -1711,13 +1714,14 @@ function vSettings() {
       <div class="panel-h"><h2>雲端同步（電腦・手機連動）</h2><span id="syncStatus" class="tag ${st.cls}">${st.txt}</span></div>
       <p>開啟後，電腦和手機會使用同一份資料，資料存在你自己 GitHub 帳號下的私密 Gist。</p>
       <ol class="set-list" style="margin-bottom:12px">
-        <li><b>第一台裝置（建議用電腦）：</b>按「建立 GitHub 金鑰」→ 確認只勾了 <b>gist</b> → 拉到最下面按綠色的 <b>Generate token</b> → 複製 <b>ghp_</b> 開頭的金鑰 → 貼到下面按「連線」。</li>
-        <li><b>其他裝置：</b>在第一台按「配對其他裝置」取得配對碼（MSEC1. 開頭），貼到下面按「連線」。</li>
+        <li><b>其他裝置（最常用）：</b>在已連動的裝置按「配對其他裝置 → 複製配對碼」，傳到這台（手機可直接掃 QR Code），再按下面的 <b>「貼上並連線」</b>。加密、Google 日曆、App 鎖會一起帶過來。</li>
+        <li><b>第一台裝置（只做一次）：</b>按「建立 GitHub 金鑰」→ 只勾 <b>gist</b>、<b>Expiration 選 No expiration</b>（才不會過一陣子所有裝置一起斷線）→ 按綠色的 <b>Generate token</b> → 複製 <b>ghp_</b> 開頭的金鑰 → 按「貼上並連線」。</li>
       </ol>
       <div class="sync-row">
         <a class="btn" href="${TOKEN_URL}" target="_blank" rel="noopener noreferrer">${IC.link}建立 GitHub 金鑰</a>
         <input id="syncInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="貼上金鑰（ghp_…）或配對碼（MSEC1.…）" value="${esc(UI.syncInput || '')}" aria-label="GitHub 金鑰或配對碼">
-        <button class="btn primary" data-act="sync-connect">連線</button>
+        <button class="btn" data-act="sync-connect">連線</button>
+        <button class="btn primary" data-act="paste-connect">${IC.copy}貼上並連線</button>
       </div>
     </section>`;
   const qs = S.quotes.slice().sort((a, b) => (a.updatedAt || '') < (b.updatedAt || '') ? 1 : -1);
@@ -2841,8 +2845,8 @@ async function syncNow(manual) {
   } catch (e) {
     if (e.code === 'needpass' || e.code === 'badpass') { sync.err = 'needpass'; sync.kdf = e.kdf; }
     else sync.err = e.status === 401 || e.status === 403 ? 'auth' : e.status === 404 ? 'missing' : 'net';
-    const msg = { auth: '雲端同步失敗：GitHub 金鑰無效或已過期，請到「設定 → 雲端同步」重新連線', missing: '雲端同步失敗：找不到同步資料（Gist 可能被刪除），請重新連線', net: '暫時連不上 GitHub，稍後會自動再同步', needpass: '雲端資料有加密：請到「設定 → 雲端同步」輸入同步密語' }[sync.err];
-    if (sync.err === 'needpass' && UI.view === 'settings' && !layers.length) render();
+    const msg = { auth: '雲端同步失敗：GitHub 金鑰無效或已過期，請建一把新金鑰後按「貼上並連線」', missing: '雲端同步失敗：找不到同步資料（Gist 可能被刪除），請重新連線', net: '暫時連不上 GitHub，稍後會自動再同步', needpass: '雲端資料有加密：請到「設定 → 雲端同步」輸入同步密語' }[sync.err];
+    if (((sync.err === 'needpass' && UI.view === 'settings') || (sync.err === 'auth' && sync.errToast !== 'auth' && (UI.view === 'today' || UI.view === 'settings'))) && !layers.length) render();
     if (manual || sync.errToast !== sync.err) { toast(msg, 'worried'); sync.errToast = sync.err; }
   } finally {
     sync.busy = false; paintSync();
@@ -2900,14 +2904,15 @@ async function connectSync(raw, btn) {
     let first = false, needPass = null;
     if (gistId) {
       try {
-        const remote = await readRemote(await gh('GET', '/gists/' + gistId, null, token), encIn);
+        const remote = await readRemote(await gh('GET', '/gists/' + gistId, null, token), encIn || (syncCfg && syncCfg.gistId === gistId && syncCfg.ek ? { ek: syncCfg.ek, esalt: syncCfg.esalt, eiter: syncCfg.eiter } : null));
         if (remote && onlySamples()) applyData(mergeData({ items: [], apps: [], certs: [], quotes: [], journal: [], deleted: {} }, remote)); // 新裝置：直接用雲端資料
       } catch (e) { if (e.code === 'needpass' || e.code === 'badpass') needPass = e.kdf; else throw e; }
     } else {
       const created = await gh('POST', '/gists', { description: GIST_DESC, public: false, files: { [DATA_FILE]: { content: payload() }, [ICS_FILE]: { content: buildFeed() } } }, token);
       gistId = created.id; first = true;
     }
-    syncCfg = Object.assign({ token, gistId, login: user.login, since: iso() }, encIn && !needPass ? encIn : {}); saveSyncCfg();
+    const keep = !encIn && syncCfg && syncCfg.gistId === gistId && syncCfg.ek ? { ek: syncCfg.ek, esalt: syncCfg.esalt, eiter: syncCfg.eiter } : null;
+    syncCfg = Object.assign({ token, gistId, login: user.login, since: iso() }, needPass ? {} : encIn || keep || {}); saveSyncCfg(); sync.err = null;
     const withG = gsIn && !gReady();
     if (withG) { gcal = { url: gsIn.url, key: gsIn.key, scope: (gcal && gcal.scope) || 'personal', since: iso() }; saveGcal(); }
     UI.syncInput = '';
@@ -2924,7 +2929,20 @@ async function connectSync(raw, btn) {
     closeLayer($('#modal'));
   } catch (e) {
     toast(e.status === 401 ? '金鑰無效：請確認整串複製完整、沒有過期' : e.status === 403 ? '金鑰權限不足：建立時要勾選「gist」' : '連線失敗，請確認網路後再試一次', 'worried');
-  } finally { if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = '連線'; } }
+  } finally { if (btn && btn.isConnected) { btn.disabled = false; btn.innerHTML = btn.dataset.act === 'paste-connect' ? IC.copy + '貼上並連線' : '連線'; } }
+}
+// 一鍵：讀剪貼簿裡的配對碼或金鑰直接連線（iPhone 會跳出「貼上」讓你按一下）
+async function pasteConnect(btn) {
+  let t = '';
+  try { t = String(await navigator.clipboard.readText() || '').trim(); } catch (e) {}
+  const m = t.match(/MSEC1\.[A-Za-z0-9_-]+|(?:ghp_|github_pat_)[A-Za-z0-9_]{20,}/);
+  if (!m) {
+    UI.view = 'settings'; render();
+    const el = $('#syncInput'); if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); }
+    toast(t ? '剪貼簿裡不是配對碼：請先在另一台按「複製配對碼」，或在這個框長按貼上' : '讀不到剪貼簿：請在這個框長按貼上，再按「連線」', 'worried');
+    return;
+  }
+  await connectSync(m[0], btn);
 }
 function disconnectSync(btn) {
   arm(btn, '確定中斷？再按一次', () => {
@@ -2940,11 +2958,10 @@ async function openPairOut() {
   m.innerHTML = `<div class="sheet-h"><div><h2>配對其他裝置</h2><p>讓手機或另一台電腦使用同一份資料</p></div><button type="button" class="ico x" data-act="close" aria-label="關閉">${IC.x}</button></div>
     <div class="pair-grid"><div class="qr-box" id="qrBox">產生 QR Code 中…</div>
     <ol class="set-list">
-      <li><b>用 iPhone 相機掃描</b>左邊的 QR Code，會用 Safari 打開行動祕書。</li>
-      <li>在 Safari 跳出的視窗按 <b>「複製配對碼」</b>。</li>
-      <li>打開<b>主畫面上的行動祕書 App</b> → 設定 → 雲端同步 → 貼上 → 連線。</li>
-      <li>沒辦法掃描時：按下方「複製配對碼」，用 LINE 或 Email 傳給自己，在手機上貼上即可。</li>
-      ${gReady() ? '<li>這台已連動 Google 日曆，配對後另一台也會一起連動。</li>' : ''}
+      <li><b>用 iPhone 相機掃描</b>左邊的 QR Code，在 Safari 跳出的視窗按 <b>「複製配對碼」</b>。</li>
+      <li>打開<b>主畫面上的行動祕書 App</b>，在今日頁（或設定 → 雲端同步）按 <b>「貼上並連線」</b>，就完成了。</li>
+      <li>另一台電腦或沒辦法掃描時：按下方「複製配對碼」，用 LINE 傳給自己，在那台複製後按「貼上並連線」。</li>
+      <li>加密金鑰、App 鎖${gReady() ? '、Google 日曆連動' : ''}都會一起帶過去，不用再設定。</li>
     </ol></div>
     <p class="muted" style="font-size:12.5px">配對碼裡含有你的同步金鑰，只傳給你自己，不要分享給別人。</p>
     <div class="form-foot"><button class="btn" data-act="copy-pair">${IC.copy}複製配對碼</button><button class="btn primary" data-act="close">完成</button></div>`;
@@ -2961,7 +2978,7 @@ function openPairIn(code) {
   UI.incomingPair = code;
   const m = $('#modal'); m.setAttribute('aria-label', '連動這台裝置');
   m.innerHTML = `<div class="sheet-h"><div><h2>連動這台裝置</h2><p>與你的電腦同步同一份行程資料</p></div><button type="button" class="ico x" data-act="close" aria-label="關閉">${IC.x}</button></div>
-    ${standalone ? '' : `<div class="banner" style="margin-bottom:12px"><p><b>如果你平常用的是「主畫面上的行動祕書 App」：</b>請按「複製配對碼」，再打開主畫面的 App → 設定 → 雲端同步 → 貼上。iPhone 的主畫面 App 和 Safari 的資料是分開的。</p></div>`}
+    ${standalone ? '' : `<div class="banner" style="margin-bottom:12px"><p><b>平常用的是「主畫面上的行動祕書 App」：</b>按「複製配對碼」，再打開主畫面的 App，在今日頁按<b>「貼上並連線」</b>。（iPhone 的主畫面 App 和 Safari 的資料是分開的，所以要從這裡帶過去。）</p></div>`}
     <div class="form-foot">${standalone ? '' : `<button class="btn" data-act="copy-in-pair">${IC.copy}複製配對碼</button>`}<button class="btn primary" data-act="pair-here">${standalone ? '開始同步' : '在這個瀏覽器同步'}</button></div>`;
   openLayer(m);
 }
@@ -4099,8 +4116,10 @@ const ACT = {
   'sync-now': () => syncNow(true),
   'sync-disconnect': b => disconnectSync(b),
   'pair-out': () => openPairOut(),
-  'copy-pair': () => copyText(pairCode(), '配對碼已複製，貼到另一台裝置的「設定 → 雲端同步」即可'),
-  'copy-in-pair': () => copyText(UI.incomingPair || '', '配對碼已複製，請打開主畫面的行動祕書 App → 設定 → 雲端同步 → 貼上'),
+  'copy-pair': () => copyText(pairCode(), '已複製：在另一台按「貼上並連線」'),
+  'paste-connect': b => pasteConnect(b),
+  'sync-hint-off': () => { prefs.noSyncHint = true; savePrefs(); render(); toast('好的，之後要連動到「設定 → 雲端同步」', 'calm'); },
+  'copy-in-pair': () => copyText(UI.incomingPair || '', '已複製：打開主畫面的行動祕書，按「貼上並連線」'),
   'pair-here': b => connectSync(UI.incomingPair, b),
   subscribe: () => openSubscribe(),
   'copy-feed': () => copyText(feedUrl(), '訂閱網址已複製'),

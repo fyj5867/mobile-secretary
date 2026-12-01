@@ -91,6 +91,12 @@ _private/         ★不進版控（.gitignore）。放使用者的證書清單�
 - 合併：逐筆比 updatedAt，新的贏；墓碑時間比資料新就刪除。時機：存檔後 1.5 秒、開 App、切回 App、每 60 秒、恢復連線。
 - 配對：`MSEC1.` + base64url({t: token, g: gistId})；QR Code 是 `<網址>#pair=<配對碼>`。
   iPhone 主畫面 App 與 Safari 的儲存空間是分開的，所以從 Safari 開的配對頁會提供「複製配對碼」給主畫面 App 貼上。
+  **v33（2026/12/01，使用者要求「不同裝置連動更簡單」）**：「貼上並連線」（`pasteConnect`）讀剪貼簿，從整段文字裡抓出
+  MSEC1. 配對碼或 ghp_ 金鑰直接連線（LINE 傳來夾雜其他字也可以）；讀不到就跳到設定頁輸入框。
+  今日頁：沒連線時顯示「這台還沒和其他裝置連動」＋貼上並連線／只用這台（`prefs.noSyncHint`）；
+  金鑰失效（`sync.err==='auth'`，多半是 token 過期）時顯示「建立新金鑰／貼上並連線」，設定頁也有。
+  重新連到同一個 Gist（換金鑰）時保留這台原本的加密金鑰 ek/esalt，不用再輸入同步密語（雲端讀不開才要求密語）。
+  建金鑰說明要求 Expiration 選 No expiration，避免過期後所有裝置一起斷線、每台都要重設。
 - 行事曆訂閱網址：`https://gist.githubusercontent.com/<login>/<gistId>/raw/msec-calendar.ics`（webcal://）。
   內容只放標題、時間、地點、屬性・類別，不放電話／對象／備註（使用者隱私偏好）。單向：iPhone 端修改不會回 App。
 
