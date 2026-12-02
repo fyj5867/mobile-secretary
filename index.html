@@ -29,6 +29,10 @@
   --sky:#6F8899; --sky-tx:#4F6878; --sky-soft:#E4E9EC;
   --lilac:#857D92; --lilac-tx:#645D72; --lilac-soft:#EAE7ED;
   --peach:#B78A68; --leaf:#899775; --teal:#6E8F86;
+  --c-work:#D9803F; --c-work-soft:#F7E4D4; --c-work-tx:#9A5320;
+  --c-personal:#D6B336; --c-personal-soft:#F6EDC8; --c-personal-tx:#7E6512;
+  --c-shinnyo:#8DBB7E; --c-shinnyo-soft:#E3EFDC; --c-shinnyo-tx:#4C7240;
+  --c-other:#A894CF; --c-other-soft:#ECE6F6; --c-other-tx:#67558F;
   --tape-1:#D9CDB9; --tape-2:#CDD3C2; --tape-3:#C9D2D8; --tape-4:#E2D8BC; --tape-5:#D6D1DC; --tape-6:#C9D5CF; --tape-ink:#2F2E2C;
   --shadow:none;
   --scrim:rgba(30,28,25,.35);
@@ -50,6 +54,10 @@
     --sky:#93AABA; --sky-tx:#AABFCC; --sky-soft:#232C32;
     --lilac:#A9A1B6; --lilac-tx:#BDB6C8; --lilac-soft:#2C2932;
     --peach:#CDA283; --leaf:#A3B08F; --teal:#8DAEA5;
+    --c-work:#E39A62; --c-work-soft:#3A2A1E; --c-work-tx:#EDB58A;
+    --c-personal:#E0C45A; --c-personal-soft:#3A3420; --c-personal-tx:#EBD58A;
+    --c-shinnyo:#A3CC94; --c-shinnyo-soft:#26331F; --c-shinnyo-tx:#BCDCB0;
+    --c-other:#BBA9DE; --c-other-soft:#2E2938; --c-other-tx:#CFC2EA;
     --tape-1:#8F8473; --tape-2:#7F8774; --tape-3:#7B868D; --tape-4:#988C6C; --tape-5:#87828E; --tape-6:#7B8A83; --tape-ink:#1B1A18;
     --shadow:none;
     --scrim:rgba(8,7,6,.55);
@@ -66,6 +74,10 @@
     --sky:#93AABA; --sky-tx:#AABFCC; --sky-soft:#232C32;
     --lilac:#A9A1B6; --lilac-tx:#BDB6C8; --lilac-soft:#2C2932;
     --peach:#CDA283; --leaf:#A3B08F; --teal:#8DAEA5;
+    --c-work:#E39A62; --c-work-soft:#3A2A1E; --c-work-tx:#EDB58A;
+    --c-personal:#E0C45A; --c-personal-soft:#3A3420; --c-personal-tx:#EBD58A;
+    --c-shinnyo:#A3CC94; --c-shinnyo-soft:#26331F; --c-shinnyo-tx:#BCDCB0;
+    --c-other:#BBA9DE; --c-other-soft:#2E2938; --c-other-tx:#CFC2EA;
     --tape-1:#8F8473; --tape-2:#7F8774; --tape-3:#7B868D; --tape-4:#988C6C; --tape-5:#87828E; --tape-6:#7B8A83; --tape-ink:#1B1A18;
     --shadow:none;
     --scrim:rgba(8,7,6,.55);
@@ -161,7 +173,16 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:22px;line-hei
 .rep-ic{display:inline-flex;vertical-align:-2px;margin-left:4px;color:var(--sub)}
 .rep-ic svg{width:13px;height:13px}
 .scope-p{font-family:var(--f-display);font-size:11px;padding:0 6px;border-radius:3px;background:var(--accent-soft);color:var(--accent-tx)}
-.scope-p.s-shinnyo{background:var(--lilac-soft);color:var(--lilac-tx)}
+.scope-p.s-shinnyo{background:var(--c-shinnyo-soft);color:var(--c-shinnyo-tx)}
+.scope-p.s-personal{background:var(--c-personal-soft);color:var(--c-personal-tx)}
+.scope-p.s-work{background:var(--c-work-soft);color:var(--c-work-tx)}
+/* 屬性顏色：工作 橘、個人 黃、Shinnyo 淺綠、其他（認證、證書）淺紫 */
+.sc-work{--sc:var(--c-work);--sc-soft:var(--c-work-soft);--sc-tx:var(--c-work-tx)}
+.sc-personal{--sc:var(--c-personal);--sc-soft:var(--c-personal-soft);--sc-tx:var(--c-personal-tx)}
+.sc-shinnyo{--sc:var(--c-shinnyo);--sc-soft:var(--c-shinnyo-soft);--sc-tx:var(--c-shinnyo-tx)}
+.sc-other{--sc:var(--c-other);--sc-soft:var(--c-other-soft);--sc-tx:var(--c-other-tx)}
+.row.sc-work,.row.sc-personal,.row.sc-shinnyo,.row.sc-other{box-shadow:inset 3px 0 0 var(--sc);padding-left:12px}
+.scd{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sc);margin-right:5px;vertical-align:1px;flex:none}
 .field input:disabled{opacity:.4}
 input.time-in[aria-invalid="true"]{border-color:var(--red)!important;background:var(--red-soft)!important}
 .tag{flex:none;font-family:var(--f-display);font-size:11.5px;padding:1px 8px;border-radius:3px;white-space:nowrap;margin-top:2px}
@@ -293,8 +314,9 @@ body.app-locked > *:not(#lockScreen){display:none!important}
 .chip .ic svg{width:11px;height:11px}
 .chip .ct{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .chip b{font-family:var(--f-num);font-weight:500}
-.chip.k-step,.chip.k-certday{background:var(--c);color:var(--tape-ink)}
-.chip.k-cert{background:var(--lilac-soft);color:var(--lilac-tx)}
+.chip[class*=" sc-"]{background:var(--sc-soft);color:var(--ink)}
+.chip[class*=" sc-"] i{background:var(--sc)}
+.chip[class*=" sc-"] .ic{color:var(--sc-tx)}
 .chip.done{opacity:.5;text-decoration:line-through}
 .chip.l-overdue{box-shadow:inset 0 0 0 1.5px var(--red)}
 .chip.l-soon,.chip.l-today{box-shadow:inset 0 0 0 1.5px var(--sun)}
@@ -614,8 +636,7 @@ td.proj{font-weight:700}
   .band.re{border-radius:0 3px 3px 0;margin-right:3px}
   .band.rs.re{border-radius:3px}
   .dchips{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:3px;padding:3px 2px 6px}
-  .chip{width:7px;height:7px;padding:0;border-radius:50%;background:var(--c)}
-  .chip.k-cert{background:var(--lilac)}
+  .chip,.chip[class*=" sc-"]{width:7px;height:7px;padding:0;border-radius:50%;background:var(--sc,var(--c))}
   .chip .ct,.chip .ic,.chip i{display:none}
   .chip.more-chip{display:none}
   .chip.pri-u{outline:1.5px solid var(--red);outline-offset:1px}
@@ -664,8 +685,8 @@ td.proj{font-weight:700}
 (() => {
 'use strict';
 /* 版本：和 sw.js 的 CACHE（msec-v30）用同一個數字；每次改版兩邊一起 +1，並更新 APP_DATE。畫面上看得到目前版本 */
-const APP_VERSION = 33;
-const APP_DATE = '2026/12/01';
+const APP_VERSION = 34;
+const APP_DATE = '2026/12/02';
 /* ================= utilities ================= */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -735,6 +756,8 @@ const SCOPES = [
   { k: 'shinnyo', t: 'Shinnyo', color: 'lilac', prop: 'star', hint: '法會、修行、志工服務、聚會…' }
 ];
 const scopeOf = k => SCOPES.find(s => s.k === k) || SCOPES[0];
+// 行程顏色：事項依屬性；認證節點、日程備註、取證日、證書到期都算「其他」
+const scOf = e => e.k === 'item' ? ((e.ref && e.ref.scope) || 'work') : 'other';
 const catColor = (k, scope) => {
   const lists = [CATS[scope] || CATS.work].concat(Object.keys(CATS).filter(s => s !== scope).map(s => CATS[s]));
   for (const l of lists) { const f = l.find(c => c.k === k); if (f) return f.c; }
@@ -1097,7 +1120,7 @@ function evRow(e, o = {}) {
   if (e.k === 'item') {
     const r = e.ref;
     if (UI.scope === 'all' && (r.scope || 'work') !== 'work') meta.push(`<span class="m scope-p s-${esc(r.scope)}">${esc(scopeOf(r.scope).t)}</span>`);
-    meta.push(`<span class="m cat" style="--c:${catColor(r.cat, r.scope)}"><i></i>${esc(r.cat || '其他')}</span>`);
+    meta.push(`<span class="m cat" style="--c:var(--c-${esc(r.scope || 'work')})"><i></i>${esc(r.cat || '其他')}</span>`);
     if (r.target) meta.push(`<span class="m">${IC.user}${esc(r.target)}</span>`);
     if (r.company) meta.push(`<span class="m">${IC.bldg}${esc(r.company)}</span>`);
     if (r.location) meta.push(`<span class="m">${IC.pin}${esc(r.location)}</span>`);
@@ -1114,7 +1137,7 @@ function evRow(e, o = {}) {
   }
   const right = e.done ? stamp(e.k === 'certday' ? '取證' : '完成', e.k === 'certday' ? 'cert' : '') : `<span class="tag ${t.cls}">${t.txt}</span>`;
   const editBtn = !o.noEdit ? `<button class="ico" data-act="edit" data-key="${esc(e.key)}" aria-label="編輯">${IC.edit}</button>` : '';
-  return `<div class="row ${e.done ? 'is-done' : ''} ${L ? 'lv-' + L : ''}">${lead}<div class="row-main"><div class="row-title">${title}</div><div class="row-meta">${meta.join('')}</div>${note}</div>${right}${editBtn}</div>`;
+  return `<div class="row sc-${scOf(e)} ${e.done ? 'is-done' : ''} ${L ? 'lv-' + L : ''}">${lead}<div class="row-main"><div class="row-title">${title}</div><div class="row-meta">${meta.join('')}</div>${note}</div>${right}${editBtn}</div>`;
 }
 function emptyBox(title, sub) {
   return `<div class="empty"><b>${title}</b>${sub || ''}</div>`;
@@ -1319,7 +1342,10 @@ function vCalendar() {
     <div class="legend">
       <span><span class="sw"></span>認證期間</span>
       <span>${IC.medal}取證日</span>
-      <span><span style="width:9px;height:9px;border-radius:50%;background:var(--lilac)"></span>證書到期</span>
+      <span><i class="scd sc-work"></i>工作</span>
+      <span><i class="scd sc-personal"></i>個人</span>
+      <span><i class="scd sc-shinnyo"></i>Shinnyo</span>
+      <span><i class="scd sc-other"></i>其他（認證・證書）</span>
       <span><span style="width:12px;height:9px;border-radius:3px;box-shadow:inset 0 0 0 1.5px var(--sun)"></span>兩天內</span>
       <span><span style="width:12px;height:9px;border-radius:3px;box-shadow:inset 0 0 0 1.5px var(--red)"></span>逾期</span>
     </div>
@@ -1332,9 +1358,9 @@ function vCalendar() {
 function chip(e) {
   const L = lvl(e);
   const P = e.k === 'item' ? PRI[priOf(e.ref)] : null;
-  const cls = `chip k-${e.k}${e.done ? ' done' : ''}${L ? ' l-' + L : ''}${P ? ' pri-' + P.c : ''}`;
+  const cls = `chip k-${e.k} sc-${scOf(e)}${e.done ? ' done' : ''}${L ? ' l-' + L : ''}${P ? ' pri-' + P.c : ''}`;
   let style, lead, label;
-  if (e.k === 'item') { style = `--c:${catColor(e.ref.cat, e.ref.scope)}`; lead = '<i></i>'; label = (P ? `<b class="pm ${P.c}">${P.c === 'u' ? '急' : '重'}</b> ` : '') + (e.span && e.span.i > 0 ? '<b>⋯</b> ' : e.allDay ? '<b>整日</b> ' : e.time ? `<b>${e.time}</b> ` : '') + esc(e.title); }
+  if (e.k === 'item') { style = ''; lead = '<i></i>'; label = (P ? `<b class="pm ${P.c}">${P.c === 'u' ? '急' : '重'}</b> ` : '') + (e.span && e.span.i > 0 ? '<b>⋯</b> ' : e.allDay ? '<b>整日</b> ' : e.time ? `<b>${e.time}</b> ` : '') + esc(e.title); }
   else if (e.k === 'step' || e.k === 'memo') { style = `--c:var(--tape-${e.app.color || 1})`; lead = `<span class="ic">${e.k === 'memo' ? IC.edit : IC.doc}</span>`; label = (e.time ? `<b>${e.time}</b> ` : '') + esc(e.title); }
   else if (e.k === 'certday') { style = `--c:var(--tape-${e.app.color || 1})`; lead = `<span class="ic">${IC.medal}</span>`; label = `${e.done ? '取證' : '預計取證'}・${esc(shortName(e.app))}`; }
   else { style = '--c:var(--lilac)'; lead = `<span class="ic">${IC.hour}</span>`; label = `${esc(e.cert.project)} ${esc(e.cert.cert)} 到期`; }
@@ -1576,7 +1602,7 @@ function reportData() {
   const cats = {};
   work.forEach(e => {
     const k = e.k === 'step' ? '認證節點' : (((e.ref.scope || 'work') !== 'work' && UI.scope === 'all' ? scopeOf(e.ref.scope).t + '・' : '') + (e.ref.cat || '其他'));
-    cats[k] = cats[k] || { t: 0, d: 0, c: e.k === 'step' ? 'var(--tape-1)' : catColor(e.ref.cat, e.ref.scope) }; cats[k].t++; if (e.done) cats[k].d++;
+    cats[k] = cats[k] || { t: 0, d: 0, c: e.k === 'item' ? `var(--c-${e.ref.scope || 'work'})` : 'var(--c-other)' }; cats[k].t++; if (e.done) cats[k].d++;
   });
   return { R, work, done, open, late, rate, newApps, gotApps, activeApps, nextWork, certSoon, days, cats, showWork };
 }
@@ -1803,7 +1829,7 @@ function render() {
   const cnt = { today: pendingToday, cert: S.certs.filter(c => ['expired', 'warn'].includes(certLvl(c))).length };
   $('#tabs').innerHTML = TABS.map(([k, t]) => `<button class="tab" aria-selected="${UI.view === k}" data-act="tab" data-view="${k}">${t}${cnt[k] ? `<span class="cnt">${cnt[k]}</span>` : ''}</button>`).join('');
   $('#bnav').innerHTML = TABS.map(([k, t, ic]) => `<button data-act="tab" data-view="${k}" ${UI.view === k ? 'aria-current="page"' : ''}>${IC[ic]}<span>${t}</span>${cnt[k] ? `<span class="cnt">${cnt[k]}</span>` : ''}</button>`).join('');
-  $('#scopeSeg').innerHTML = [['all', '全部']].concat(SCOPES.map(s => [s.k, s.t])).map(([k, t]) => `<button data-act="scope" data-s="${k}" aria-pressed="${UI.scope === k}">${t}</button>`).join('');
+  $('#scopeSeg').innerHTML = [['all', '全部']].concat(SCOPES.map(s => [s.k, s.t])).map(([k, t]) => `<button data-act="scope" data-s="${k}" aria-pressed="${UI.scope === k}">${k === 'all' ? '' : `<i class="scd sc-${k}"></i>`}${t}</button>`).join('');
   $('#scopeSeg').hidden = UI.view === 'cert' || UI.view === 'settings';
   const bell = $('#bellBtn');
   bell.innerHTML = IC.bell + (A.count ? `<span class="badge">${A.count > 99 ? '99+' : A.count}</span>` : '');
@@ -3064,7 +3090,7 @@ function buildFeed() {
    - 連動網址與密碼只存在這台裝置（msec.gcal.v1），配對其他裝置時隨配對碼帶過去；不進 Gist、不進備份。 */
 const GCAL_KEY = 'msec.gcal.v1';
 const G_PAST = 7, G_FUTURE = 90, G_PUSH_PAST = 30;
-const G_COLOR = { work: '9', personal: '2', shinnyo: '3', step: '5', cert: '11' };
+const G_COLOR = { work: '6', personal: '5', shinnyo: '2', step: '1', cert: '1' }; // Google：6 橘、5 黃、2 淺綠、1 淺紫
 const GAS_URL_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+|macros)\/s\/[\w-]{20,}\/exec$/;
 let gcal = (() => { try { const c = JSON.parse(ls.get(GCAL_KEY)); return c && c.key ? c : null; } catch (e) { return null; } })();
 const gReady = () => !!(gcal && gcal.url && gcal.key);
